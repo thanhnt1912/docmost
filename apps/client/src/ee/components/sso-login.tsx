@@ -68,9 +68,9 @@ export default function SsoLogin() {
     // instead of racing it through the IdP.
     if (currentUser?.user) return;
 
-    // Explicit logout: don't immediately bounce them back to the IdP.
+    // Explicit logout or SSO error: don't immediately bounce them back to the IdP.
     const params = new URLSearchParams(window.location.search);
-    if (params.has("logout")) return;
+    if (params.has("logout") || params.has("error")) return;
 
     // Circuit-breaker: if we already auto-redirected within the TTL, the
     // user came back (likely from an IdP failure). Show the page so they

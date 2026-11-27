@@ -3,6 +3,7 @@ import { useForm } from "@mantine/form";
 import { zod4Resolver } from "mantine-form-zod-resolver";
 import useAuth from "@/features/auth/hooks/use-auth";
 import {
+  Alert,
   Container,
   Title,
   TextInput,
@@ -12,6 +13,7 @@ import {
   Anchor,
   Group,
 } from "@mantine/core";
+import { IconAlertCircle } from "@tabler/icons-react";
 import classes from "./auth.module.css";
 import { useRedirectIfAuthenticated } from "@/features/auth/hooks/use-redirect-if-authenticated.ts";
 import { Link } from "react-router-dom";
@@ -69,6 +71,30 @@ export function LoginForm() {
     return <Error404 />;
   }
 
+  const ssoErrorCode = new URLSearchParams(window.location.search).get("error");
+  const ssoErrorMessages: Record<string, string> = {
+    no_access: t(
+      "Your SSO account does not have an assigned access group for this workspace. Please contact an administrator.",
+    ),
+    user_disabled: t(
+      "Your account has been deactivated. Please contact an administrator.",
+    ),
+    email_not_verified: t(
+      "Your SSO email address is not verified. Please verify your email in the identity provider.",
+    ),
+    signup_disabled: t(
+      "Automatic account creation via SSO is disabled for this workspace.",
+    ),
+    sso_unavailable: t("SSO login is currently unavailable."),
+    invalid_state: t(
+      "Your SSO login session has expired. Please try signing in again.",
+    ),
+    oidc_failed: t("SSO authentication failed. Please try again."),
+  };
+  const ssoErrorMessage = ssoErrorCode
+    ? ssoErrorMessages[ssoErrorCode] ?? ssoErrorMessages.oidc_failed
+    : null;
+
   return (
     <AuthLayout>
       <Container size={420} className={classes.container}>
@@ -76,6 +102,18 @@ export function LoginForm() {
           <Title order={1} size="h2" ta="center" fw={500} mb="md">
             {t("Login")}
           </Title>
+
+          {ssoErrorMessage && (
+            <Alert
+              icon={<IconAlertCircle size={16} />}
+              color="red"
+              variant="light"
+              mb="md"
+              role="alert"
+            >
+              {ssoErrorMessage}
+            </Alert>
+          )}
 
           <SsoLogin />
 

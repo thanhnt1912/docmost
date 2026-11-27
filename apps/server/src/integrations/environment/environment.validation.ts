@@ -206,6 +206,59 @@ export class EnvironmentVariables {
     },
   )
   CLICKHOUSE_URL: string;
+
+  @IsOptional()
+  @IsIn(['true', 'false'])
+  @IsString()
+  OIDC_ENABLED: string;
+
+  @IsOptional()
+  @IsString()
+  OIDC_PROVIDER_NAME: string;
+
+  @ValidateIf((obj) => obj.OIDC_ENABLED === 'true')
+  @IsNotEmpty()
+  @IsUrl({ protocols: ['http', 'https'], require_tld: false })
+  OIDC_ISSUER: string;
+
+  @ValidateIf((obj) => obj.OIDC_ENABLED === 'true')
+  @IsNotEmpty()
+  @IsString()
+  OIDC_CLIENT_ID: string;
+
+  @ValidateIf((obj) => obj.OIDC_ENABLED === 'true')
+  @IsNotEmpty()
+  @IsString()
+  OIDC_CLIENT_SECRET: string;
+
+  @IsOptional()
+  @ValidateIf(
+    (obj) => obj.OIDC_REDIRECT_URI != '' && obj.OIDC_REDIRECT_URI != null,
+  )
+  @IsUrl({ protocols: ['http', 'https'], require_tld: false })
+  OIDC_REDIRECT_URI: string;
+
+  @IsOptional()
+  @IsString()
+  OIDC_SCOPES: string;
+
+  @IsOptional()
+  @IsIn(['true', 'false'])
+  @IsString()
+  OIDC_ALLOW_SIGNUP: string;
+
+  @IsOptional()
+  @IsIn(['true', 'false'])
+  @IsString()
+  OIDC_GROUP_SYNC: string;
+
+  @IsOptional()
+  @IsString()
+  OIDC_SUPER_ADMIN_GROUPS: string;
+
+  @IsOptional()
+  @IsString()
+  OIDC_ALLOWED_GROUPS: string;
 }
 
 export function validate(config: Record<string, any>) {

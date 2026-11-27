@@ -396,4 +396,75 @@ export class EnvironmentService {
   getAllowedPrivateNetworks(): string {
     return this.configService.get<string>('ALLOWED_PRIVATE_NETWORKS', 'none');
   }
+
+  isOidcEnabled(): boolean {
+    const enabled = this.configService
+      .get<string>('OIDC_ENABLED', 'false')
+      .toLowerCase();
+    return enabled === 'true';
+  }
+
+  getOidcProviderName(): string {
+    return this.configService.get<string>('OIDC_PROVIDER_NAME', 'Authentik SSO');
+  }
+
+  getOidcIssuer(): string {
+    return this.configService.get<string>('OIDC_ISSUER');
+  }
+
+  getOidcClientId(): string {
+    return this.configService.get<string>('OIDC_CLIENT_ID');
+  }
+
+  getOidcClientSecret(): string {
+    return this.configService.get<string>('OIDC_CLIENT_SECRET');
+  }
+
+  getOidcRedirectUri(): string | undefined {
+    const uri = this.configService.get<string>('OIDC_REDIRECT_URI');
+    return uri && uri.trim() ? uri.trim() : undefined;
+  }
+
+  getOidcScopes(): string {
+    return this.configService.get<string>(
+      'OIDC_SCOPES',
+      'openid profile email',
+    );
+  }
+
+  isOidcAllowSignup(): boolean {
+    const allow = this.configService
+      .get<string>('OIDC_ALLOW_SIGNUP', 'true')
+      .toLowerCase();
+    return allow === 'true';
+  }
+
+  isOidcGroupSync(): boolean {
+    const sync = this.configService
+      .get<string>('OIDC_GROUP_SYNC', 'true')
+      .toLowerCase();
+    return sync === 'true';
+  }
+
+  getOidcSuperAdminGroups(): string[] {
+    const raw = this.configService.get<string>(
+      'OIDC_SUPER_ADMIN_GROUPS',
+      'super admin group,superadmin,super-admin',
+    );
+    return raw
+      .split(',')
+      .map((g) => g.trim().toLowerCase())
+      .filter(Boolean);
+  }
+
+  getOidcAllowedGroups(): string[] {
+    const raw = this.configService.get<string>(
+      'OIDC_ALLOWED_GROUPS',
+      'user,staff',
+    );
+    return raw
+      .split(',')
+      .map((g) => g.trim().toLowerCase())
+      .filter(Boolean);
+  }
 }

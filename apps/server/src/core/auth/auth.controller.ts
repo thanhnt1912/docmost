@@ -37,6 +37,7 @@ import {
   AUDIT_SERVICE,
   IAuditService,
 } from '../../integrations/audit/audit.service';
+import { OidcProviderService } from '../sso/services/oidc-provider.service';
 
 @SkipThrottle({ ...ALL_NAMED_THROTTLERS_SKIPPED, [AUTH_THROTTLER]: false })
 @UseGuards(ThrottlerGuard)
@@ -50,6 +51,7 @@ export class AuthController {
     private environmentService: EnvironmentService,
     private moduleRef: ModuleRef,
     @Inject(AUDIT_SERVICE) private readonly auditService: IAuditService,
+    private oidcProviderService: OidcProviderService,
   ) {}
 
   @HttpCode(HttpStatus.OK)
@@ -114,6 +116,7 @@ export class AuthController {
     const { workspace, authToken } =
       await this.authService.setup(createAdminUserDto);
 
+    await this.oidcProviderService.syncEnvProviderForWorkspace(workspace.id);
     this.setAuthCookie(res, authToken);
     return workspace;
   }

@@ -102,6 +102,12 @@ export class UserService {
         );
       }
 
+      if (!user.password) {
+        throw new BadRequestException(
+          'Email cannot be changed for SSO-managed accounts without a password',
+        );
+      }
+
       const isPasswordMatch = await comparePasswordHash(
         updateUserDto.confirmPassword,
         user.password,
